@@ -1,0 +1,35 @@
+{
+  "name": "public_holidays",
+  "description": "List a country's public holidays for a year, optionally only those after a date. Uses the free Nager.Date API.",
+  "language": "python",
+  "source": "tool.py",
+  "input_schema": {
+    "type": "object",
+    "required": ["country"],
+    "properties": {
+      "country": {"type": "string", "description": "Two-letter ISO country code, e.g. GB, DE, US"},
+      "year": {"type": "integer", "minimum": 1975, "maximum": 2075, "description": "Year (default: this year)"},
+      "after": {"type": "string", "description": "Only holidays after this date (YYYY-MM-DD)"}
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "required": ["country", "year", "holidays"],
+    "properties": {
+      "country": {"type": "string"},
+      "year": {"type": "integer"},
+      "count": {"type": "integer"},
+      "holidays": {"type": "array", "items": {"type": "object"}}
+    }
+  },
+  "manifest": {"network": [{"host": "date.nager.at", "methods": ["GET"]}]},
+  "examples": [
+    {
+      "input": {"country": "gb", "year": 2026, "after": "2026-12-01"},
+      "fake_http": {
+        "https://date.nager.at/api/v3/PublicHolidays/2026/GB": {"status": 200, "text": "[{\"date\": \"2026-01-01\", \"localName\": \"New Year's Day\", \"name\": \"New Year's Day\", \"global\": true}, {\"date\": \"2026-12-25\", \"localName\": \"Christmas Day\", \"name\": \"Christmas Day\", \"global\": true}]"}
+      },
+      "expect": {"country": "GB", "count": 1}
+    }
+  ]
+}

@@ -1,0 +1,35 @@
+{
+  "name": "text_stats",
+  "description": "Count the words, sentences and paragraphs of a text, estimate its reading time and list its most used words.",
+  "language": "python",
+  "source": "tool.py",
+  "input_schema": {
+    "type": "object",
+    "required": ["text"],
+    "properties": {
+      "text": {"type": "string", "description": "The text to measure"},
+      "words_per_minute": {"type": "integer", "minimum": 50, "maximum": 1000, "description": "Reading speed (default 230)"},
+      "top": {"type": "integer", "minimum": 0, "maximum": 20, "description": "How many top words to list (default 5)"}
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "required": ["words", "sentences", "reading_minutes"],
+    "properties": {
+      "characters": {"type": "integer"},
+      "words": {"type": "integer"},
+      "sentences": {"type": "integer"},
+      "paragraphs": {"type": "integer"},
+      "average_sentence_words": {"type": "number"},
+      "reading_minutes": {"type": "number"},
+      "top_words": {"type": "array", "items": {"type": "object"}}
+    }
+  },
+  "manifest": {},
+  "examples": [
+    {
+      "input": {"text": "Teltaq runs agents. Agents call tools!\n\nTools return JSON. Agents read the JSON.", "top": 2},
+      "expect": {"words": 13, "sentences": 4, "paragraphs": 2, "top_words": [{"word": "agents", "count": 3}, {"word": "tools", "count": 2}]}
+    }
+  ]
+}

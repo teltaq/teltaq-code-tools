@@ -1,0 +1,27 @@
+{
+  "name": "unit_convert",
+  "description": "Convert a value between units of length, mass, volume, area or temperature (for example km to mi, lb to kg, f to c).",
+  "language": "javascript",
+  "source": "tool.js",
+  "input_schema": {
+    "type": "object",
+    "required": ["value", "from", "to"],
+    "properties": {
+      "value": {"type": "number"},
+      "from": {"type": "string", "description": "Unit to convert from, e.g. km, lb, cup, acre, f"},
+      "to": {"type": "string", "description": "Unit to convert to, of the same kind"},
+      "decimals": {"type": "integer", "minimum": 0, "maximum": 10, "description": "Decimal places (default 4)"}
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "required": ["value", "unit", "kind"],
+    "properties": {"value": {"type": "number"}, "unit": {"type": "string"}, "kind": {"type": "string"}}
+  },
+  "manifest": {},
+  "examples": [
+    {"input": {"value": 10, "from": "km", "to": "mi", "decimals": 3}, "expect": {"value": 6.214, "unit": "mi", "kind": "length"}},
+    {"input": {"value": 98.6, "from": "F", "to": "C", "decimals": 1}, "expect": {"value": 37, "unit": "c", "kind": "temperature"}},
+    {"input": {"value": 2, "from": "cup", "to": "ml", "decimals": 0}, "expect": {"value": 473, "kind": "volume"}}
+  ]
+}

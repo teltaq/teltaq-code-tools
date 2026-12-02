@@ -1,0 +1,52 @@
+{
+  "name": "invoice_totals",
+  "description": "Work out an invoice's totals from its lines: quantity times price, a discount and a tax rate per line, rounded to cents with exact decimal arithmetic.",
+  "language": "python",
+  "source": "tool.py",
+  "input_schema": {
+    "type": "object",
+    "required": ["lines"],
+    "properties": {
+      "currency": {"type": "string", "description": "Currency code to echo back, e.g. EUR"},
+      "tax_rate": {"type": "number", "description": "Default tax rate in percent for lines that don't set their own"},
+      "lines": {
+        "type": "array",
+        "minItems": 1,
+        "items": {
+          "type": "object",
+          "required": ["unit_price"],
+          "properties": {
+            "description": {"type": "string"},
+            "quantity": {"type": "number"},
+            "unit_price": {"type": "number"},
+            "discount_percent": {"type": "number"},
+            "tax_rate": {"type": "number"}
+          }
+        }
+      }
+    }
+  },
+  "output_schema": {
+    "type": "object",
+    "required": ["subtotal", "tax", "total"],
+    "properties": {
+      "currency": {"type": "string"},
+      "lines": {"type": "array", "items": {"type": "object"}},
+      "subtotal": {"type": "number"},
+      "discount": {"type": "number"},
+      "net": {"type": "number"},
+      "tax": {"type": "number"},
+      "total": {"type": "number"}
+    }
+  },
+  "manifest": {},
+  "examples": [
+    {
+      "input": {"currency": "EUR", "tax_rate": 20, "lines": [
+        {"description": "Consulting", "quantity": 3, "unit_price": 120.5},
+        {"description": "Licence", "quantity": 1, "unit_price": 99.99, "discount_percent": 10, "tax_rate": 5}
+      ]},
+      "expect": {"subtotal": 461.49, "discount": 10.0, "net": 451.49, "tax": 76.80, "total": 528.29}
+    }
+  ]
+}

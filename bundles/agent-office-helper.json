@@ -1,0 +1,26 @@
+{
+  "kind": "agent",
+  "requires": {"features": ["agent_workflows", "code_tools"]},
+  "blueprint": {
+    "title": "Office helper",
+    "summary": "An assistant that measures texts, totals invoices, converts units and knows public holidays, using four code tools.",
+    "tools": [
+      {"$tool": "text_stats"},
+      {"$tool": "invoice_totals"},
+      {"$tool": "unit_convert"},
+      {"$tool": "public_holidays"}
+    ],
+    "agents": [
+      {
+        "key": "office_helper",
+        "name": "Office helper",
+        "description": "Measures texts, totals invoices, converts units and checks public holidays.",
+        "system_prompt": "You help with everyday office questions. Use your tools for anything that needs counting or arithmetic: text_stats to measure a text, invoice_totals for invoice sums and tax, unit_convert for units, public_holidays for holiday dates (country as a two-letter code). Never do the maths yourself when a tool can. Say which tool you used, and keep answers short.",
+        "temperature": 0.2,
+        "builtin_tools": ["get_current_time"],
+        "tools": ["new:tool:text_stats", "new:tool:invoice_totals", "new:tool:unit_convert", "new:tool:public_holidays"],
+        "model": {"hint": "A model that can call tools"}
+      }
+    ]
+  }
+}

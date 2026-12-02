@@ -1,0 +1,32 @@
+{
+  "name": "github_repo",
+  "description": "Read a GitHub repository's stars, forks, open issues, language, licence and last push. Needs a GitHub token (read-only public access is enough).",
+  "language": "javascript",
+  "source": "tool.js",
+  "input_schema": {
+    "type": "object",
+    "required": ["repo"],
+    "properties": {"repo": {"type": "string", "description": "owner/name, e.g. teltaq/teltaq-code-tools"}}
+  },
+  "output_schema": {
+    "type": "object",
+    "required": ["repo", "stars"],
+    "properties": {
+      "repo": {"type": "string"}, "description": {"type": "string"}, "stars": {"type": "integer"},
+      "forks": {"type": "integer"}, "open_issues": {"type": "integer"}, "language": {"type": "string"},
+      "licence": {"type": "string"}, "default_branch": {"type": "string"}, "last_push": {"type": "string"},
+      "url": {"type": "string"}
+    }
+  },
+  "manifest": {"network": [{"host": "api.github.com", "methods": ["GET"]}], "secrets": ["GITHUB_TOKEN"]},
+  "examples": [
+    {
+      "input": {"repo": "teltaq/teltaq-code-tools"},
+      "secrets": {"GITHUB_TOKEN": "test-token"},
+      "fake_http": {
+        "https://api.github.com/repos/teltaq/teltaq-code-tools": {"status": 200, "expect_header": {"Authorization": "Bearer test-token"}, "text": "{\"full_name\": \"teltaq/teltaq-code-tools\", \"description\": \"Code tools\", \"stargazers_count\": 7, \"forks_count\": 1, \"open_issues_count\": 0, \"language\": \"Python\", \"license\": {\"spdx_id\": \"MIT\"}, \"default_branch\": \"main\", \"pushed_at\": \"2026-12-02T10:00:00Z\", \"html_url\": \"https://github.com/teltaq/teltaq-code-tools\"}"}
+      },
+      "expect": {"repo": "teltaq/teltaq-code-tools", "stars": 7, "licence": "MIT"}
+    }
+  ]
+}

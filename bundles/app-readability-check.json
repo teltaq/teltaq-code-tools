@@ -1,0 +1,40 @@
+{
+  "kind": "app",
+  "requires": {"features": ["agent_workflows", "agentic_apps", "code_tools"]},
+  "blueprint": {
+    "title": "Readability check",
+    "summary": "A form app: a code tool measures the text, then an editor agent suggests how to make it easier to read.",
+    "tools": [{"$tool": "text_stats"}],
+    "agents": [
+      {
+        "key": "editor",
+        "name": "Plain-language editor",
+        "system_prompt": "You are an editor who makes writing clear. You get a text and exact measurements of it. Using the measurements (long sentences, reading time, repeated words), give three to five specific suggestions, each with a rewritten example from the text. Never invent numbers: quote the measurements given.",
+        "temperature": 0.3
+      }
+    ],
+    "apps": [
+      {
+        "key": "readability",
+        "name": "Readability check",
+        "description": "Paste a text: get its measurements and suggestions to make it easier to read.",
+        "manifest": {
+          "input_schema": [
+            {"name": "text", "label": "Text", "type": "textarea", "required": true}
+          ],
+          "orchestration": {
+            "mode": "sequential",
+            "tool_mode": "read_only",
+            "steps": [
+              {"id": "stats", "kind": "tool", "target_id": "new:tool:text_stats", "arguments": {"text": "{inputs.text}"}},
+              {"id": "review", "kind": "agent", "target_id": "new:agent:editor",
+               "input_template": "Text:\n{inputs.text}\n\nMeasurements:\n{stats.result}"}
+            ]
+          },
+          "output_schema": {"type": "markdown"}
+        },
+        "sample_inputs": {"text": "Our new process, which was agreed after a long series of meetings that involved every team in the company and several outside advisers, will be introduced gradually over the coming months, and we ask that everybody reads the attached guidance carefully before the first phase begins."}
+      }
+    ]
+  }
+}
